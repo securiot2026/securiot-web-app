@@ -227,6 +227,7 @@
     "loading": "Loading feed…",
     "loadError": "Could not load the latest frame. Retrying…",
     "imageAlt": "Latest camera frame from this device",
+    "landscapeCrop": "Landscape crop",
     "capturedAt": "Captured at",
     "occupancyCount": "Zone occupancy today: {{count}}"
   },

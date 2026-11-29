@@ -35,6 +35,13 @@
   border-radius: 4px;
 }
 
+.feed-landscape {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .feed-caption {
   margin-block-start: 0.5rem;
   color: var(--texto-mute);

@@ -3,6 +3,13 @@
 <p class="feed-nav">
   <a [routerLink]="['/devices', device()?.id, 'rules']">{{ 'liveFeed.viewRules' | translate }}</a>
 </p>
+<figure class="feed-figure" [hidden]="!streaming()">
+  <canvas #videoCanvas class="feed-image" [class.feed-landscape]="landscape()"
+    role="img" [attr.aria-label]="'liveFeed.imageAlt' | translate"></canvas>
+  <button mat-button type="button" (click)="landscape.set(!landscape())" [attr.aria-pressed]="landscape()">
+    {{ 'liveFeed.landscapeCrop' | translate }}
+  </button>
+</figure>
 
 @if (edgeUrlMissing()) {
   <p class="feed-hint" role="status">{{ 'liveFeed.needsEdgeUrl' | translate }}</p>
@@ -18,7 +25,7 @@
     }
   </div>
 
-  @if (frameSrc(); as src) {
+  @if (!streaming() && frameSrc(); as src) {
     <figure class="feed-figure">
       <img [src]="src" [alt]="'liveFeed.imageAlt' | translate" class="feed-image" />
       <figcaption role="status" aria-live="polite" class="feed-caption">
