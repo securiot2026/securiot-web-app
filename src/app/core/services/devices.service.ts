@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { AuthService } from './auth.service';
 import {
   Device,
   DeviceSetupPayload,
@@ -19,7 +20,7 @@ import {
 export class DevicesService {
   private readonly baseUrl = `${environment.apiBaseUrl}/devices`;
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient, private readonly auth: AuthService) {}
 
   list(zoneId?: string): Observable<Device[]> {
     let params = new HttpParams();
@@ -76,6 +77,17 @@ export class DevicesService {
 
   getLatestFrame(id: string): Observable<LatestFrame> {
     return this.http.get<LatestFrame>(`${this.baseUrl}/${id}/frame`);
+  }
+
+  openFrameStream(id: string, signal: AbortSignal): Promise<Response> {
+    const token = this.auth.getToken();
+    if (!token) return Promise.reject(new Error('No active session'));
+    return fetch(`${this.baseUrl}/${encodeURIComponent(id)}/stream`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+      redirect: 'error',
+      signal,
+    });
   }
 
   getOccupancy(id: string): Observable<Occupancy> {
