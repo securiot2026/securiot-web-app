@@ -2,7 +2,7 @@
 
 <p class="feed-nav">
   <a [routerLink]="['/devices', device()?.id, 'rules']">{{ 'liveFeed.viewRules' | translate }}</a>
-  <button mat-button type="button" (click)="toggleRecognition()" [attr.aria-pressed]="showRecognition()">
+  <button mat-button type="button" (click)="toggleRecognition()">
     {{ (showRecognition() ? 'liveFeed.switchToSmooth' : 'liveFeed.switchToRecognition') | translate }}
   </button>
 </p>

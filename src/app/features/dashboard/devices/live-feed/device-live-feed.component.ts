@@ -45,7 +45,7 @@ export class DeviceLiveFeedComponent implements OnInit, OnDestroy {
   readonly errorKey = signal<string | null>(null);
   readonly streaming = signal(false);
   readonly landscape = signal(false);
-  readonly showRecognition = signal(true);
+  readonly showRecognition = signal(false);
 
   toggleRecognition(): void {
     this.showRecognition.update((enabled) => !enabled);

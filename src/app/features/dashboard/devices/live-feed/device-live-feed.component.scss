@@ -29,9 +29,12 @@
   max-width: 40rem;
 }
 
+// The camera sends small frames, so the picture scales up to the figure width.
 .feed-image {
-  max-width: 100%;
+  width: 100%;
   height: auto;
+  max-height: 80vh;
+  object-fit: contain;
   border-radius: 4px;
 }
 
@@ -52,6 +55,10 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 1rem;
+}
+
+.feed-layout .feed-figure {
+  flex: 1 1 20rem;
 }
 
 .annotated-frame {
