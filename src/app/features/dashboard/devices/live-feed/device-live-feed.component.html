@@ -2,6 +2,9 @@
 
 <p class="feed-nav">
   <a [routerLink]="['/devices', device()?.id, 'rules']">{{ 'liveFeed.viewRules' | translate }}</a>
+  <button mat-button type="button" (click)="toggleRecognition()">
+    {{ (showRecognition() ? 'liveFeed.switchToSmooth' : 'liveFeed.switchToRecognition') | translate }}
+  </button>
 </p>
 <figure class="feed-figure" [hidden]="!streaming()">
   <canvas #videoCanvas class="feed-image" [class.feed-landscape]="landscape()"
@@ -26,12 +29,49 @@
   </div>
 
   @if (!streaming() && frameSrc(); as src) {
+    <div class="feed-layout">
     <figure class="feed-figure">
-      <img [src]="src" [alt]="'liveFeed.imageAlt' | translate" class="feed-image" />
+      <div class="annotated-frame">
+        <img [src]="src" [alt]="'liveFeed.imageAlt' | translate" class="feed-image" />
+        @if (showRecognition() && frame(); as current) {
+          @if (current.width && current.height && current.faces?.length) {
+            <svg class="face-overlay" [attr.viewBox]="'0 0 ' + current.width + ' ' + current.height" aria-hidden="true">
+              @for (face of current.faces; track $index) {
+                <g [class.known]="face.known">
+                  <rect [attr.x]="face.bbox[0]" [attr.y]="face.bbox[1]"
+                    [attr.width]="face.bbox[2] - face.bbox[0]" [attr.height]="face.bbox[3] - face.bbox[1]" />
+                  <text [attr.x]="face.bbox[0] + 2" [attr.y]="face.bbox[1] < 16 ? face.bbox[1] + 12 : face.bbox[1] - 3">
+                    {{ face.known ? face.identity : ('liveFeed.unknownFace' | translate) }}
+                  </text>
+                </g>
+              }
+            </svg>
+          }
+        }
+      </div>
       <figcaption role="status" aria-live="polite" class="feed-caption">
         {{ 'liveFeed.capturedAt' | translate }} {{ frame()?.captured_at | appDate: 'medium' }}
       </figcaption>
     </figure>
+    @if (showRecognition()) {
+      <aside class="presence-panel">
+        <h2>{{ 'liveFeed.presenceTitle' | translate }}</h2>
+        @if (!errorKey() && frame()?.presence; as presence) {
+          <dl>
+            <dt>{{ 'liveFeed.recognized' | translate }}</dt>
+            <dd>{{ presence.recognized.join(', ') || ('liveFeed.none' | translate) }}</dd>
+            <dt>{{ 'liveFeed.notVisible' | translate }}</dt>
+            <dd>{{ presence.not_visible.join(', ') || ('liveFeed.none' | translate) }}</dd>
+            <dt>{{ 'liveFeed.unknownCount' | translate }}</dt>
+            <dd>{{ presence.unknown_count }}</dd>
+          </dl>
+          <small>{{ 'liveFeed.presenceHint' | translate }}</small>
+        } @else {
+          <p>{{ 'liveFeed.presenceUnavailable' | translate }}</p>
+        }
+      </aside>
+    }
+    </div>
   }
 
   @if (occupancy(); as count) {
