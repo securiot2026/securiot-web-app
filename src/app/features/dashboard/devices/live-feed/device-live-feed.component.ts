@@ -45,6 +45,18 @@ export class DeviceLiveFeedComponent implements OnInit, OnDestroy {
   readonly errorKey = signal<string | null>(null);
   readonly streaming = signal(false);
   readonly landscape = signal(false);
+  readonly showRecognition = signal(true);
+
+  toggleRecognition(): void {
+    this.showRecognition.update((enabled) => !enabled);
+    if (this.showRecognition()) {
+      clearTimeout(this.streamRetry);
+      this.streamAbort?.abort();
+      this.streaming.set(false);
+    } else {
+      this.startStream();
+    }
+  }
   readonly edgeUrlMissing = computed(() => this.device() !== null && !this.device()?.edgeUrl);
   readonly frameSrc = computed(() => {
     const current = this.frame();
@@ -82,7 +94,7 @@ export class DeviceLiveFeedComponent implements OnInit, OnDestroy {
   }
 
   private startStream(): void {
-    if (document.hidden || this.streamAbort || this.subscriptions.closed) return;
+    if (this.showRecognition() || document.hidden || this.streamAbort || this.subscriptions.closed) return;
     clearTimeout(this.streamRetry);
     const abort = new AbortController();
     this.streamAbort = abort;
@@ -130,7 +142,7 @@ export class DeviceLiveFeedComponent implements OnInit, OnDestroy {
         abort.abort();
         this.streamAbort = undefined;
         if (this.streaming()) this.zone.run(() => this.streaming.set(false));
-        if (!document.hidden && !this.subscriptions.closed) {
+        if (!this.showRecognition() && !document.hidden && !this.subscriptions.closed) {
           this.streamRetry = setTimeout(() => this.startStream(), retryDelay);
         }
       }
