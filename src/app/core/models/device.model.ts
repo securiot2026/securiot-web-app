@@ -99,6 +99,10 @@ export interface LatestFrame {
   device_id: string;
   captured_at: string;
   frame: string;
+  width?: number;
+  height?: number;
+  faces?: { bbox: [number, number, number, number]; known: boolean; identity: string }[];
+  presence?: { recognized: string[]; not_visible: string[]; unknown_count: number };
 }
 
 // Snake_case matches Cloud's proxy response verbatim (mirrored from the

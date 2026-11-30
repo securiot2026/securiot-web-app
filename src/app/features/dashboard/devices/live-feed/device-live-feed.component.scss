@@ -29,15 +29,71 @@
   max-width: 40rem;
 }
 
+// The camera sends small frames, so the picture scales up to the figure width.
 .feed-image {
-  max-width: 100%;
+  width: 100%;
   height: auto;
+  max-height: 80vh;
+  object-fit: contain;
   border-radius: 4px;
+}
+
+.feed-landscape {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 
 .feed-caption {
   margin-block-start: 0.5rem;
   color: var(--texto-mute);
+}
+
+.feed-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.feed-layout .feed-figure {
+  flex: 1 1 20rem;
+}
+
+.annotated-frame {
+  position: relative;
+}
+
+.annotated-frame img {
+  display: block;
+  width: 100%;
+}
+
+.face-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: #ffbf73;
+
+  .known { color: #aff890; }
+  rect { fill: none; stroke: currentColor; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+  text { fill: currentColor; stroke: #121212; stroke-width: 3px; paint-order: stroke; font: 11px sans-serif; }
+}
+
+.presence-panel {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  padding: 1rem;
+  border: 1px solid var(--texto-mute);
+  border-radius: 4px;
+
+  h2 { margin: 0; font-size: 1rem; }
+  dt { font-weight: 600; }
+  dd { margin: .15rem 0 .65rem; overflow-wrap: anywhere; }
+  small { color: var(--texto-mute); }
 }
 
 a:focus-visible {
